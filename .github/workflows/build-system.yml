@@ -121,6 +121,42 @@ jobs:
           path: image-${{ steps.vars.outputs.short_sha }}.tar
           retention-days: 7      
    
+          #Grype Scan durchführen und JSON-Report als Artefakt hochladen
+      - name: Scan image with Grype
+        uses: anchore/scan-action@v7.4.3
+        with:
+          image: local/app:${{ steps.vars.outputs.short_sha }}
+          output-format: json
+          output-file: grype-image-report.json
+          fail-build: false
+
+            #Trivy Scan durchführen und JSON-Report als Artefakt hochladen
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: local/app:${{ steps.vars.outputs.short_sha }}
+          format: json
+          output: trivy-image-report.json
+          exit-code: '0'
+
+    # UE04 Teil B: Docker-Image mit Grype und Trivy scannen und beide JSON-Berichte als Artefakte hochladen.    
+         #Grype JSON-Report als Artefakte hochladen
+      - name: Upload Grype report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: grype-image-report
+          path: grype-image-report.json
+          if-no-files-found: error
+
+         #Trivy JSON-Report als Artefakte hochladen   
+      - name: Upload Trivy report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: trivy-image-report
+          path: trivy-image-report.json
+          if-no-files-found: error    
   
 
    
